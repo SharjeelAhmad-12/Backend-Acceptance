@@ -1,7 +1,7 @@
 test_name: Ticket Booking Workflow
 
 stages:
-  # 1️⃣ Create a user
+
   - name: Create user for ticket
     request:
       url: http://localhost:3000/users
@@ -21,7 +21,7 @@ stages:
         json:
           user_id: id
 
-  # 2️⃣ Create a movie
+
   - name: Create movie for ticket
     request:
       url: http://localhost:3000/movies
@@ -40,7 +40,7 @@ stages:
         json:
           movie_id: id
 
-  # 3️⃣ Book a ticket
+
   - name: Book a ticket
     request:
       url: http://localhost:3000/tickets
@@ -59,7 +59,7 @@ stages:
         json:
           ticket_id: id
 
-  # 4️⃣ Retrieve the ticket
+
   - name: Get the ticket
     request:
       url: "http://localhost:3000/tickets/{ticket_id}"
@@ -72,20 +72,19 @@ stages:
         movieId: !anystr
         status: "Booked"
 
-  # ✅✅ FIXED ✅✅
-  # 5️⃣ Cancel the ticket
+
   - name: Cancel the ticket
     request:
       url: "http://localhost:3000/tickets/{ticket_id}"
       method: PUT
     response:
       status_code: 200
-      strict: false       # ✅ THIS LINE FIXES THE ERROR
+      strict: false       
       json:
         id: !anyint
         status: "Cancelled"
 
-  # 6️⃣ Delete the ticket
+
   - name: Delete the ticket (allow buggy behavior)
     request:
       url: "http://localhost:3000/tickets/{ticket_id}"
