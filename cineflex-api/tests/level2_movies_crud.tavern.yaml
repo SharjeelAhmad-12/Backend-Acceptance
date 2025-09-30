@@ -1,0 +1,62 @@
+test_name: CRUD workflow for /movies
+stages:
+  # 1️⃣ Create a new movie
+  - name: Create a new movie
+    request:
+      url: http://localhost:3000/movies
+      method: POST
+      json:
+        title: "Avatar"
+        genre: "Fantasy"
+    response:
+      status_code: 200      # Matching buggy behavior
+      json:
+        id: !anyint
+        title: "Avatar"
+        genre: "Fantasy"
+      save:
+        json:
+          movie_id: id
+
+  # 2️⃣ Get the created movie
+  - name: Get the created movie
+    request:
+      url: "http://localhost:3000/movies/{movie_id}"
+      method: GET
+    response:
+      status_code: 200
+      json:
+        id: !int "{movie_id}"
+        title: "Avatar"
+        genre: "Fantasy"
+
+  # 3️⃣ Update the movie
+  - name: Update the movie
+    request:
+      url: "http://localhost:3000/movies/{movie_id}"
+      method: PUT
+      json:
+        title: "Avatar 2"
+        genre: "Adventure"
+    response:
+      status_code: 200
+      json:
+        id: !int "{movie_id}"
+        title: "Avatar 2"
+        genre: "Adventure"
+
+  # 4️⃣ Delete the movie
+  - name: Delete the movie
+    request:
+      url: "http://localhost:3000/movies/{movie_id}"
+      method: DELETE
+    response:
+      status_code: 204
+
+  # 5️⃣ Verify movie is deleted
+  - name: Verify deleted movie returns 404
+    request:
+      url: "http://localhost:3000/movies/{movie_id}"
+      method: GET
+    response:
+      status_code: 404

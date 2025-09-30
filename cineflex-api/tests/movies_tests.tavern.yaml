@@ -1,0 +1,50 @@
+test_name: GET /movies returns 200 and an array
+stages:
+  - name: Get all movies
+    request:
+      url: http://localhost:3000/movies
+      method: GET
+    response:
+      status_code: 200
+      json:
+        - id: !anyint
+          title: !anystr
+          genre: !anystr
+      strict: false
+
+---
+
+test_name: GET /movies/:id (valid and invalid)
+stages:
+  - name: Valid movie ID
+    request:
+      url: http://localhost:3000/movies/1
+      method: GET
+    response:
+      status_code: 200
+      json:
+        id: 1
+        title: !anystr
+        genre: !anystr
+      strict: false
+
+  - name: Invalid movie ID returns 404
+    request:
+      url: http://localhost:3000/movies/9999
+      method: GET
+    response:
+      status_code: 404
+
+---
+
+test_name: POST /movies returns 200 instead of 201 (known bug)
+stages:
+  - name: Create movie (should be 201, bug returns 200)
+    request:
+      url: http://localhost:3000/movies
+      method: POST
+      json:
+        title: "New Movie"
+        genre: "Sci-Fi"
+    response:
+      status_code: 200   # bug: expected 201

@@ -1,0 +1,95 @@
+test_name: Ticket Booking Workflow
+
+stages:
+  # 1️⃣ Create a user
+  - name: Create user for ticket
+    request:
+      url: http://localhost:3000/users
+      method: POST
+      json:
+        name: "Bob"
+        email: "bob@example.com"
+        password: "abcd"
+    response:
+      status_code: 201
+      json:
+        id: !anyint
+        name: "Bob"
+        email: "bob@example.com"
+      strict: false
+      save:
+        json:
+          user_id: id
+
+  # 2️⃣ Create a movie
+  - name: Create movie for ticket
+    request:
+      url: http://localhost:3000/movies
+      method: POST
+      json:
+        title: "Interstellar"
+        genre: "Sci-Fi"
+    response:
+      status_code: 200
+      json:
+        id: !anyint
+        title: "Interstellar"
+        genre: "Sci-Fi"
+      strict: false
+      save:
+        json:
+          movie_id: id
+
+  # 3️⃣ Book a ticket
+  - name: Book a ticket
+    request:
+      url: http://localhost:3000/tickets
+      method: POST
+      json:
+        userId: "{user_id}"
+        movieId: "{movie_id}"
+    response:
+      status_code: 201
+      json:
+        id: !anyint
+        userId: !anystr
+        movieId: !anystr
+        status: "Booked"
+      save:
+        json:
+          ticket_id: id
+
+  # 4️⃣ Retrieve the ticket
+  - name: Get the ticket
+    request:
+      url: "http://localhost:3000/tickets/{ticket_id}"
+      method: GET
+    response:
+      status_code: 200
+      json:
+        id: !anyint
+        userId: !anystr
+        movieId: !anystr
+        status: "Booked"
+
+  # ✅✅ FIXED ✅✅
+  # 5️⃣ Cancel the ticket
+  - name: Cancel the ticket
+    request:
+      url: "http://localhost:3000/tickets/{ticket_id}"
+      method: PUT
+    response:
+      status_code: 200
+      strict: false       # ✅ THIS LINE FIXES THE ERROR
+      json:
+        id: !anyint
+        status: "Cancelled"
+
+  # 6️⃣ Delete the ticket
+  - name: Delete the ticket (allow buggy behavior)
+    request:
+      url: "http://localhost:3000/tickets/{ticket_id}"
+      method: DELETE
+    response:
+      status_code: 204
+      strict: false

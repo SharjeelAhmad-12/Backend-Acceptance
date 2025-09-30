@@ -1,0 +1,50 @@
+test_name: Negative Test Cases
+
+stages:
+  # 1️⃣ Register user without email → expect 400
+  - name: Register user with missing email
+    request:
+      url: http://localhost:3000/users
+      method: POST
+      json:
+        name: "NoEmailUser"
+        password: "test123"
+    response:
+      status_code: 400
+      json:
+        error: "Email required"
+      strict: false
+
+  # 2️⃣ Create a valid user to use in ticket booking
+  - name: Create valid user for ticket test
+    request:
+      url: http://localhost:3000/users
+      method: POST
+      json:
+        name: "Charlie"
+        email: "charlie@example.com"
+        password: "pass123"
+    response:
+      status_code: 201
+      json:
+        id: !anyint
+        name: "Charlie"
+        email: "charlie@example.com"
+      strict: false
+      save:
+        json:
+          test_user_id: id
+
+  # 3️⃣ Book ticket with invalid movie ID → expect 404
+  - name: Book ticket with invalid movie ID
+    request:
+      url: http://localhost:3000/tickets
+      method: POST
+      json:
+        userId: "{test_user_id}"
+        movieId: 99999        # invalid id
+    response:
+      status_code: 404
+      json:
+        error: "Invalid movie or user"
+      strict: false

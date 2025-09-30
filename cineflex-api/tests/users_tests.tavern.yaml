@@ -1,0 +1,17 @@
+test_name: "POST /users registers user successfully"
+
+stages:
+  - name: Register user
+    request:
+      url: http://localhost:3000/users
+      method: POST
+      json:
+        name: "Bob"
+        email: "bob@example.com"
+        password: "pass123"
+    response:
+      status_code: 201
+      json:
+        id: !anyint
+        name: "Bob"
+        email: "bob@example.com"

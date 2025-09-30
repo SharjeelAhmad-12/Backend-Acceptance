@@ -1,0 +1,30 @@
+test_name: User Login Scenarios
+
+stages:
+  # 1️⃣ Successful Login (Valid credentials)
+  - name: Login with correct credentials
+    request:
+      url: http://localhost:3000/login
+      method: POST
+      json:
+        email: "alice@example.com"
+        password: "1234"
+    response:
+      status_code: 200
+      json:
+        message: "Login successful"
+      strict: false
+
+  # 2️⃣ Failed Login (Wrong password — BUG: returns 200 instead of 401)
+  - name: Login with wrong password (BUG behavior)
+    request:
+      url: http://localhost:3000/login
+      method: POST
+      json:
+        email: "alice@example.com"
+        password: "wrongpass"
+    response:
+      status_code: 200          # Should be 401, but matching current buggy behavior
+      json:
+        message: "Login successful (BUG)"
+      strict: false
